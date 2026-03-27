@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CAT168 - เว็บตรงระบบออโต้ที่เร็วที่สุด</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CAT168 THEME COLORS --- */
+        :root {
+            --primary: #f39c12; /* สีส้มทองแบบตาแมว */
+            --secondary: #2c3e50;
+            --accent: #e67e22;
+            --bg-dark: #1a1a1a;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: #000; color: #333; height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+        
+        .app-view { width: 100%; max-width: 480px; background: #f4f7f6; display: flex; flex-direction: column; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.6); }
+
+        /* --- PAGES ANIMATION --- */
+        .page-container { flex: 1; overflow: hidden; position: relative; }
+        .page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 90px; display: none; opacity: 0; transform: scale(0.98); transition: 0.3s; }
+        .page.active { display: block; opacity: 1; transform: scale(1); }
+
+        /* --- AUTH STYLE (CAT THEME) --- */
+        .auth-bg { background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=2043'); background-size: cover; background-position: center; min-height: 100%; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .auth-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(15px); border-radius: 30px; padding: 40px 25px; width: 100%; border: 1px solid rgba(255,255,255,0.15); text-align: center; }
+        .logo-area { font-size: 40px; font-weight: 800; color: white; margin-bottom: 25px; letter-spacing: 2px; }
+        .logo-area span { color: var(--primary); }
+
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { color: rgba(255,255,255,0.7); font-size: 13px; margin-left: 15px; margin-bottom: 5px; display: block; }
+        input, select { width: 100%; padding: 14px 20px; border-radius: 30px; border: 1px solid #ddd; background: #fff; font-size: 16px; outline: none; transition: 0.2s; }
+        
+        .btn-main { width: 100%; padding: 16px; border-radius: 30px; border: none; background: linear-gradient(90deg, var(--primary), var(--accent)); color: white; font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3); transition: 0.3s; margin-top: 10px; }
+        .btn-main:active { transform: scale(0.95); }
+
+        /* --- DASHBOARD --- */
+        .user-header { background: linear-gradient(135deg, #2c3e50, #000); padding: 35px 20px; color: white; border-radius: 0 0 35px 35px; }
+        .avatar { width: 65px; height: 65px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px; border: 3px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        
+        .balance-card { background: white; margin: -25px 20px 20px; padding: 25px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.05); }
+        .balance-value { font-size: 35px; color: var(--primary); font-weight: 800; text-align: center; }
+
+        .main-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 20px 20px; }
+        .menu-item { background: #fff; padding: 18px 5px; border-radius: 20px; text-align: center; cursor: pointer; border: 1px solid #eee; transition: 0.2s; }
+        .menu-item i { display: block; font-size: 30px; margin-bottom: 8px; font-style: normal; }
+        .menu-item span { font-size: 13px; font-weight: 500; }
+
+        /* --- FOOTER & MODAL --- */
+        .footer-nav { position: absolute; bottom: 0; width: 100%; background: #fff; display: flex; padding: 12px 0; border-top: 1px solid #eee; z-index: 100; }
+        .nav-link { flex: 1; text-align: center; color: #95a5a6; font-size: 11px; cursor: pointer; }
+        .nav-link.active { color: var(--primary); font-weight: 600; }
+
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .modal-card { background: #fff; width: 80%; padding: 25px; border-radius: 25px; text-align: center; animation: bounce 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes bounce { from { transform: scale(0.5); } to { transform: scale(1); } }
+        
+        .bank-info { background: #f39c12; color: #fff; padding: 20px; border-radius: 20px; margin: 15px 0; cursor: pointer; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-view">
+
+    <div class="page-container">
+        
+        <div id="reg-page" class="page active">
+            <div class="auth-bg">
+                <div class="auth-card">
+                    <div class="logo-area">CAT<span>168</span></div>
+                    <div class="input-group">
+                        <label>เบอร์โทรศัพท์</label>
+                        <input type="tel" id="in-phone" placeholder="0XXXXXXXXX" maxlength="10">
+                    </div>
+                    <div class="input-group">
+                        <label>เลือกธนาคาร</label>
+                        <select id="in-bank">
+                            <option value="กสิกรไทย">กสิกรไทย</option>
+                            <option value="ไทยพาณิชย์">ไทยพาณิชย์</option>
+                            <option value="กรุงไทย">กรุงไทย</option>
+                            <option value="ทรูวอลเล็ท">ทรูวอลเล็ท</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>เลขบัญชี</label>
+                        <input type="number" id="in-acc" placeholder="ระบุเลขบัญชี">
+                    </div>
+                    <div class="input-group">
+                        <label>ชื่อ-นามสกุล</label>
+                        <input type="text" id="in-name" placeholder="ชื่อ นามสกุล">
+                    </div>
+                    <button class="btn-main" onclick="Auth.register()">สมัครสมาชิกออโต้</button>
+                    <p style="color: #fff; font-size: 13px; margin-top: 15px; cursor: pointer;" onclick="App.switchPage('login-page')">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="login-page" class="page">
+            <div class="auth-bg">
+                <div class="auth-card">
+                    <div class="logo-area">CAT<span>168</span></div>
+                    <h3 style="color: white; margin-bottom: 20px;">เข้าสู่ระบบ</h3>
+                    <input type="tel" id="log-phone" placeholder="เบอร์โทรศัพท์" maxlength="10" style="margin-bottom: 15px;">
+                    <input type="password" id="log-pin" placeholder="PIN 4 หลัก" maxlength="4" style="text-align: center; letter-spacing: 10px;">
+                    <button class="btn-main" onclick="Auth.login()" style="margin-top: 20px;">ยืนยันตัวตน</button>
+                    <p style="color: #fff; font-size: 13px; margin-top: 15px; cursor: pointer;" onclick="App.switchPage('reg-page')">กลับไปหน้าสมัครสมาชิก</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dash-page" class="page">
+            <div class="user-header">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div class="avatar" id="user-initial">C</div>
+                    <div style="text-align: right;">
+                        <div id="user-display" style="font-weight: 600; font-size: 20px;">Loading...</div>
+                        <div style="font-size: 12px; opacity: 0.7;">เวลาปัจจุบัน: <span id="live-time">00:00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="balance-card">
+                <p style="text-align: center; font-size: 14px; color: #7f8c8d; margin-bottom: 5px;">เครดิตคงเหลือ</p>
+                <div class="balance-value">฿ <span id="user-bal">0.00</span></div>
+                <button class="btn-main" style="padding: 10px; font-size: 14px; margin-top: 15px;" onclick="App.demoAddMoney()">ฝากเล่น (Demo +1,000)</button>
+            </div>
+            <div class="main-menu">
+                <div class="menu-item" onclick="App.switchPage('dep-page')"><i>🐱</i><span>ฝากเงิน</span></div>
+                <div class="menu-item" onclick="App.switchPage('wd-page')"><i>💎</i><span>ถอนเงิน</span></div>
+                <div class="menu-item" onclick="App.showHistory()"><i>📜</i><span>ประวัติ</span></div>
+                <div class="menu-item" onclick="UI.alert('🎁','โปรโมชั่น','คืนยอดเสีย 5% ทุกวัน!')"><i>🔄</i><span>คืนยอด</span></div>
+                <div class="menu-item" onclick="UI.alert('🎡','กิจกรรม','กิจกรรมกงล้อเปิด 18.00 น.')"><i>🎡</i><span>กงล้อ</span></div>
+                <div class="menu-item" onclick="UI.alert('💬','ติดต่อ','Line: @CAT168')"><i>💬</i><span>ติดต่อ</span></div>
+            </div>
+        </div>
+
+        <div id="dep-page" class="page">
+            <div style="padding: 20px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center;">
+                <span onclick="App.switchPage('dash-page')" style="cursor: pointer; font-size: 20px; margin-right: 15px;">←</span>
+                <span style="font-weight: 600;">ฝากเงินระบบออโต้</span>
+            </div>
+            <div style="padding: 20px;">
+                <div class="bank-info" onclick="UI.copy('2111159699')">
+                    <p style="font-size: 12px;">ธนาคารกสิกรไทย (K-BANK)</p>
+                    <h2 style="margin: 10px 0;">211-1-15969-9</h2>
+                    <p>ชื่อ: บจก. แคท 168 (ไทยแลนด์)</p>
+                    <p style="font-size: 10px; margin-top: 10px; opacity: 0.8;">*แตะเพื่อคัดลอกเลขบัญชี*</p>
+                </div>
+                <div style="background: #fff; padding: 15px; border-radius: 15px; font-size: 13px; color: #666; border: 1px dashed #f39c12;">
+                    คำเตือน: ต้องใช้บัญชีที่ลงทะเบียนไว้โอนมาเท่านั้น ยอดถึงจะเข้าอัตโนมัติ
+                </div>
+            </div>
+        </div>
+
+        <div id="wd-page" class="page">
+            <div style="padding: 20px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center;">
+                <span onclick="App.switchPage('dash-page')" style="cursor: pointer; font-size: 20px; margin-right: 15px;">←</span>
+                <span style="font-weight: 600;">ถอนเงินด่วน</span>
+            </div>
+            <div style="padding: 20px;">
+                <div style="background: #fff; padding: 20px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #eee;">
+                    <p style="font-size: 13px; color: #999;">โอนเข้าบัญชี:</p>
+                    <h3 id="wd-name" style="margin: 5px 0;">-</h3>
+                    <p id="wd-bank" style="font-weight: 600; color: #f39c12;">-</p>
+                </div>
+                <input type="number" id="wd-amt" placeholder="ระบุจำนวนเงิน (ขั้นต่ำ 100)" style="margin-bottom: 15px; border: 2px solid #eee;">
+                <button class="btn-main" onclick="App.handleWithdraw()">ยืนยันการถอน</button>
+            </div>
+        </div>
+
+    </div> <div id="navbar" class="footer-nav hidden">
+        <div class="nav-link active" onclick="App.switchPage('dash-page')">🏠<br>หน้าหลัก</div>
+        <div class="nav-link" onclick="UI.alert('🧧','โปรโมชั่น','โปรสมาชิกใหม่ ฝาก 100 รับ 200!')">🧧<br>โปรโมชั่น</div>
+        <div class="nav-link" onclick="window.open('https://line.me')">💬<br>ติดต่อเรา</div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay" onclick="UI.closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h1 id="m-icon" style="font-size: 50px; margin-bottom: 10px;">🔔</h1>
+            <h3 id="m-title">หัวข้อ</h3>
+            <p id="m-body" style="color: #666; margin: 15px 0 25px;">เนื้อหา...</p>
+            <button class="btn-main" onclick="UI.closeModal()">ตกลง</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Global State
+    let user = { isLoggedIn: false, data: null, balance: 0, transactions: [] };
+
+    const Auth = {
+        register: () => {
+            const phone = document.getElementById('in-phone').value;
+            const name = document.getElementById('in-name').value;
+            const bank = document.getElementById('in-bank').value;
+            const acc = document.getElementById('in-acc').value;
+
+            // ตรวจสอบข้อมูลเบื้องต้น
+            if(!phone || !name || !acc) {
+                return UI.alert('⚠️', 'ข้อมูลไม่ครบ', 'กรุณากรอกข้อมูลให้ครบทุกช่อง');
+            }
+
+            // บันทึกข้อมูล (จำลอง)
+            user.data = { phone, name, bank, acc, pin: "1234" };
+            user.isLoggedIn = true;
+            user.balance = 0;
+            
+            UI.alert('🎉', 'สมัครสำเร็จ', `ยินดีต้อนรับคุณ ${name} ! ระบบกำลังพาคุณเข้าสู่หน้าหลัก (PIN ของคุณคือ 1234)`);
+            
+            setTimeout(() => {
+                App.initDashboard();
+            }, 1500);
+        },
+        login: () => {
+            const phone = document.getElementById('log-phone').value;
+            const pin = document.getElementById('log-pin').value;
+
+            if(user.data && phone === user.data.phone && pin === "1234") {
+                user.isLoggedIn = true;
+                App.initDashboard();
+            } else {
+                UI.alert('❌', 'ผิดพลาด', 'เบอร์โทรศัพท์หรือ PIN ไม่ถูกต้อง');
+            }
+        }
+    };
+
+    const App = {
+        switchPage: (id) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            const nav = document.getElementById('navbar');
+            if(id === 'reg-page' || id === 'login-page') {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+                UI.updateUI();
+            }
+        },
+        initDashboard: () => {
+            App.switchPage('dash-page');
+            App.startClock();
+        },
+        demoAddMoney: () => {
+            user.balance += 1000;
+            user.transactions.unshift({ type: 'ฝาก', amt: 1000, date: new Date().toLocaleTimeString() });
+            UI.updateUI();
+            UI.alert('💰', 'เติมเงิน Demo', 'เพิ่มเครดิตจำลอง 1,000 บาท เรียบร้อย!');
+        },
+        handleWithdraw: () => {
+            const amt = parseFloat(document.getElementById('wd-amt').value);
+            if(!amt || amt < 100) return UI.alert('⚠️', 'ถอนขั้นต่ำ', 'กรุณาระบุจำนวนเงิน 100 บาทขึ้นไป');
+            if(amt > user.balance) return UI.alert('❌', 'ยอดไม่พอ', 'เครดิตของคุณไม่เพียงพอ');
+
+            user.balance -= amt;
+            user.transactions.unshift({ type: 'ถอน', amt: amt, date: new Date().toLocaleTimeString() });
+            document.getElementById('wd-amt').value = '';
+            UI.updateUI();
+            UI.alert('💸', 'ถอนเงินสำเร็จ', `ระบบกำลังโอนเงินจำนวน ฿${amt} เข้าบัญชีคุณ`);
+            App.switchPage('dash-page');
+        },
+        showHistory: () => {
+            let list = user.transactions.map(t => `<div style="padding:10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between;">
+                <span><b>${t.type}</b> <small>${t.date}</small></span>
+                <span style="color:${t.type==='ฝาก'?'green':'red'}">${t.type==='ฝาก'?'+':'-'} ฿${t.amt}</span>
+            </div>`).join('') || "ไม่มีประวัติการทำรายการ";
+            UI.alert('📜', 'ประวัติการทำรายการ', list);
+        },
+        startClock: () => {
+            setInterval(() => {
+                document.getElementById('live-time').innerText = new Date().toLocaleTimeString('th-TH');
+            }, 1000);
+        }
+    };
+
+    const UI = {
+        updateUI: () => {
+            if(!user.data) return;
+            document.getElementById('user-display').innerText = user.data.name;
+            document.getElementById('user-initial').innerText = user.data.name.charAt(0);
+            document.getElementById('user-bal').innerText = user.balance.toLocaleString(undefined, {minimumFractionDigits:2});
+            document.getElementById('wd-name').innerText = user.data.name;
+            document.getElementById('wd-bank').innerText = `${user.data.bank} (${user.data.acc})`;
+        },
+        alert: (icon, title, body) => {
+            document.getElementById('m-icon').innerText = icon;
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-body').innerHTML = body;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        },
+        closeModal: () => {
+            document.getElementById('modal-overlay').style.display = 'none';
+        },
+        copy: (txt) => {
+            navigator.clipboard.writeText(txt);
+            UI.alert('📋', 'คัดลอกสำเร็จ', 'คัดลอกเลขบัญชีเรียบร้อยแล้ว');
+        }
+    };
+
+    // ป้องกันการกด Back ของ Browser
+    window.onload = () => { console.log("CAT168 System Ready"); };
+</script>
+
+</body>
+</html>
